@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LEAP DAY 2026 いまどこ？</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#fff; --ink:#1f2328; --sub:#6b6f76; --line:#e4e0d8; --grid:#ece8e0;
+    --accent:#0f7b6c; --accent-soft:#e3f2ef; --now:#e8590c; --now-soft:#fff1e6;
+    --me:#1c5fd1; --me-soft:#e8f0fd; --radius:14px;
+    --emo:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Segoe UI Symbol",sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#15171a; --card:#1e2125; --ink:#eceef0; --sub:#9aa0a6; --line:#2e3238; --grid:#25292e;
+      --accent:#3cc4ad; --accent-soft:#183531; --now:#ff8a3d; --now-soft:#3a2516;
+      --me:#6ea2ff; --me-soft:#1b2a45; }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;
+    -webkit-text-size-adjust:100%}
+  button{font:inherit;color:inherit;cursor:pointer}
+  input{font:inherit}
+  .emo{font-family:var(--emo);font-style:normal}
+  .wrap{max-width:560px;margin:0 auto;padding:10px 10px 80px}
+  .hidden{display:none!important}
+
+  /* gate */
+  .gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .gate .box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;width:100%;max-width:380px}
+  .gate h1{font-size:20px;margin:0 0 4px}
+  .gate p{color:var(--sub);font-size:14px;margin:0 0 16px;line-height:1.6}
+  .field{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}
+  .btn{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;font-size:16px}
+  .btn.ghost{background:transparent;color:var(--sub);border:1px solid var(--line);font-weight:500}
+  .btn.me{background:var(--me)}
+  .err{color:#d33;font-size:13px;margin-top:8px;min-height:1em}
+  .emojis{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:12px}
+  .emojis button{font-family:var(--emo);font-size:22px;padding:6px 0;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+  .emojis button.sel{border-color:var(--accent);background:var(--accent-soft)}
+
+  /* header */
+  .titlebar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .titlebar h1{font-size:17px;margin:0}
+  .meBtn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font-size:13px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .conn{font-size:11px;color:var(--sub);margin-top:2px}
+  .conn.off{color:#d33}
+
+  /* ping banner */
+  .ping{margin-top:10px;background:var(--now);color:#fff;border-radius:12px;padding:10px 12px}
+  .ping .msg{font-weight:700;font-size:15px}
+  .ping .acts{display:flex;gap:6px;margin-top:8px}
+  .ping .acts button{flex:1;border:0;border-radius:8px;padding:8px 4px;font-size:13px;font-weight:700;background:#fff;color:var(--now)}
+  .ping .acts button.sub{background:rgba(255,255,255,.2);color:#fff}
+  .ping.reply{background:var(--accent)}
+  .ping.reply .acts button{color:var(--accent)}
+
+  /* members */
+  .sectionTitle{font-size:12px;color:var(--sub);margin:14px 0 6px;font-weight:700}
+  .mlist{display:flex;flex-direction:column;gap:6px}
+  .m{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+  .m.me{border-color:var(--me);background:var(--me-soft)}
+  .m.stale .body,.m.stale .av{opacity:.5}
+  .m .av{font-family:var(--emo);font-size:24px;width:30px;text-align:center;flex:none}
+  .m .body{flex:1}
+  .m .name{font-weight:700;font-size:15px}
+  .m .where{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m .venue{display:inline-block;font-size:11px;font-weight:700;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:0 5px;margin-right:4px}
+  .m .side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+  .m .ago{font-size:11px;color:var(--sub)}
+  .m .ask{border:1px solid var(--now);color:var(--now);background:transparent;border-radius:999px;font-size:12px;font-weight:700;padding:3px 9px}
+  .m .ask:disabled{opacity:.45}
+  .empty{font-size:13px;color:var(--sub);padding:8px 2px}
+
+  /* quick */
+  .quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .quick button{padding:8px 2px;border:1px dashed var(--line);background:var(--card);border-radius:10px;font-size:12px;line-height:1.3}
+  .quick button.cur{border-style:solid;border-color:var(--me);background:var(--me-soft)}
+
+  /* tabs */
+  .tabs{display:flex;gap:6px;margin-top:14px}
+  .tabs button{flex:1;padding:9px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:700;font-size:14px}
+  .tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+  /* timetable grid */
+  .tt{margin-top:8px;--cols:8;--axis:30px}
+  .tt .head{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:var(--axis) repeat(var(--cols),minmax(0,1fr));gap:2px;background:var(--bg);padding:6px 0 4px;border-bottom:1px solid var(--line)}
+  .tt .head div{font-size:10px;font-weight:800;text-align:center;color:var(--accent);line-height:1.15;word-break:break-all}
+  .tt .body{position:relative;display:grid;grid-template-columns:var(--axis) repeat(var(--cols),minmax(0,1fr));gap:2px;margin-top:4px}
+  .tt .axis{position:relative}
+  .tt .axis span{position:absolute;right:3px;transform:translateY(-50%);font-size:10px;color:var(--sub);font-variant-numeric:tabular-nums}
+  .tt .col{position:relative;border-radius:6px;
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% var(--hh)}
+  .blk{position:absolute;padding:2px 3px;border:1px solid var(--line);border-radius:6px;background:var(--card);
+    text-align:left;overflow:hidden;display:flex;flex-direction:column;gap:1px}
+  .blk .t{font-size:9px;color:var(--sub);font-variant-numeric:tabular-nums;line-height:1.1}
+  .blk .n{font-size:10px;font-weight:700;line-height:1.2;word-break:break-all;overflow:hidden}
+  .blk .w{font-family:var(--emo);font-size:14px;line-height:1.1;display:flex;flex-wrap:wrap;gap:0 1px;margin-top:auto}
+  .blk.now{border-color:var(--now);background:var(--now-soft)}
+  .blk.past{opacity:.5}
+  .blk.cur{border:2px solid var(--me);background:var(--me-soft);opacity:1}
+  .blk.has{box-shadow:inset 0 -3px 0 var(--accent)}
+  .nowline{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--now);z-index:3;pointer-events:none}
+  .nowline::before{content:"";position:absolute;left:calc(var(--axis) - 6px);top:-5px;width:8px;height:8px;border-radius:50%;background:var(--now)}
+
+  .foot{font-size:11px;color:var(--sub);text-align:center;margin-top:16px;line-height:1.6}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:92vw;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center}
+  .toast.show{opacity:1}
+
+  dialog{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink);padding:18px;width:min(92vw,400px)}
+  dialog::backdrop{background:rgba(0,0,0,.4)}
+  dialog h2{font-size:17px;margin:0 0 10px;line-height:1.4}
+  .sd .meta{font-size:13px;color:var(--sub)}
+  .sd .meta b{color:var(--accent)}
+  .sd .note{font-size:13px;color:var(--sub);margin-top:4px}
+  .sd .ppl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .sd .ppl span{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+</style>
+</head>
+<body>
+
+<div id="gateCode" class="gate hidden">
+  <div class="box">
+    <h1>LEAP DAY 2026 いまどこ？</h1>
+    <p>仲間内の現在地共有ページです。<br>グループの合言葉を入れてください。</p>
+    <input id="codeInput" class="field" type="password" autocomplete="off" placeholder="合言葉">
+    <button id="codeBtn" class="btn">入る</button>
+    <div id="codeErr" class="err"></div>
+  </div>
+</div>
+
+<div id="gateName" class="gate hidden">
+  <div class="box">
+    <h1>あなたの表示名</h1>
+    <p>みんなに表示される名前とアイコンを決めてください。あとから変更できます。</p>
+    <input id="nameInput" class="field" maxlength="20" placeholder="例：ゆめ">
+    <div id="emojiGrid" class="emojis"></div>
+    <button id="nameBtn" class="btn">はじめる</button>
+    <div id="nameErr" class="err"></div>
+  </div>
+</div>
+
+<div id="loading" class="gate"><div class="box"><p style="margin:0">読み込み中…</p></div></div>
+
+<div id="main" class="wrap hidden">
+  <div class="titlebar">
+    <h1>LEAP DAY いまどこ？</h1>
+    <button id="meBtn" class="meBtn"></button>
+  </div>
+  <div id="conn" class="conn">接続中…</div>
+
+  <div id="pings"></div>
+
+  <div class="sectionTitle">みんなの現在地</div>
+  <div id="mlist" class="mlist"></div>
+
+  <div class="sectionTitle">セッション以外にいるとき</div>
+  <div class="quick" id="quick"></div>
+
+  <div class="tabs" id="dayTabs"></div>
+  <div class="tt" id="tt">
+    <div class="head" id="ttHead"></div>
+    <div class="body" id="ttBody"></div>
+  </div>
+
+  <div class="foot">
+    枠をタップして「ここにいる」を押すと、自分の現在地が更新されます。<br>
+    タイムテーブルは公式サイト（2026.leapday.jp）をもとにしています。当日の変更にご注意ください。<br>
+    30分以上更新がない人は薄く表示されます。
+  </div>
+</div>
+
+<!-- セッション詳細 -->
+<dialog id="sessDialog" class="sd">
+  <div class="meta" id="sdMeta"></div>
+  <h2 id="sdTitle"></h2>
+  <div class="note" id="sdNote"></div>
+  <div class="ppl" id="sdPpl"></div>
+  <button id="sdHere" class="btn me">ここにいる</button>
+  <button id="sdClose" class="btn ghost">閉じる</button>
+</dialog>
+
+<dialog id="meDialog">
+  <h2>自分の設定</h2>
+  <input id="editName" class="field" maxlength="20">
+  <div id="editEmoji" class="emojis"></div>
+  <button id="saveMe" class="btn">保存</button>
+  <button id="clearMe" class="btn ghost">現在地をクリア</button>
+  <button id="leave" class="btn ghost">このグループから退出（自分の表示を削除）</button>
+  <button id="closeMe" class="btn ghost">閉じる</button>
+</dialog>
+
+<dialog id="freeDialog">
+  <h2>いまどこ？</h2>
+  <input id="freeInput" class="field" maxlength="60" placeholder="例：A2の〇〇社ブース、ロビー">
+  <button id="freeSave" class="btn">この場所にいる</button>
+  <button id="freeCancel" class="btn ghost">キャンセル</button>
+</dialog>
+
+<div id="toast" class="toast"></div>
+
+<script type="module">
+/* =====================================================
+   ★ ここにFirebaseの設定を貼り付けてください ★
+   （Firebaseコンソール → プロジェクトの設定 → マイアプリ → SDKの設定と構成）
+   databaseURL が入っていることを必ず確認してください。
+   ===================================================== */
+const firebaseConfig = {
+  apiKey: "ここに貼り付け",
+  authDomain: "ここに貼り付け",
+  databaseURL: "ここに貼り付け",
+  projectId: "ここに貼り付け",
+  storageBucket: "ここに貼り付け",
+  messagingSenderId: "ここに貼り付け",
+  appId: "ここに貼り付け"
+};
+/* ===================================================== */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, onValue, set, remove, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+/* ---------- タイムテーブル（公式サイトより） ---------- */
+const DAYS = {
+  1: { date: "2026-12-26", label: "1日目 12/26(土)",
+    venues: ["A1","A2","A3","B1","B1ホワイエ","B3-4","B5","B6"],
+    sessions: [
+    ["A1","11:30","11:40","司会オープニング"],
+    ["A1","11:40","12:00","オープニングアクト"],
+    ["A1","12:00","13:00","まずはつくってみよう！レッツ無駄づくり！"],
+    ["A1","13:20","13:50","LEAPER","学生発表"],
+    ["A1","13:50","14:15","うるたんアントレ","学生発表"],
+    ["A1","14:15","14:50","シンコウミライアカデミー","学生発表"],
+    ["A1","15:10","15:40","マイプロジェクト","学生発表"],
+    ["A1","15:40","16:05","神山まるごと高専","学生発表"],
+    ["A1","16:05","16:35","琉大ハカセ塾／琉大カガク院","学生発表"],
+    ["A1","16:35","16:55","OIST SCORE!","学生発表"],
+    ["A2","11:00","18:00","教育系企業ブース"],
+    ["A3","11:00","18:00","託児ルーム","先着順・無料"],
+    ["B1","11:10","16:00","探究フェス：ロボット操作＆Scratchゲーム体験ワークショップ","小学生向け"],
+    ["B1","13:00","16:30","探究フェス：全国情報教育コンテスト 沖縄県大会"],
+    ["B1ホワイエ","11:10","16:00","ゆらリンカップ","小学生〜高校生・1回45分"],
+    ["B3-4","13:00","14:30","ワークショップ「beの肩書き」","高校生向け・さとのば大学"],
+    ["B3-4","15:00","16:00","パネルディスカッション（誰もが挑戦できる社会づくり）"],
+    ["B3-4","16:10","17:00","共創ワークショップ（学校×企業の学びの機会）"],
+    ["B5","12:40","13:30","これからの社会教育（協育）！"],
+    ["B5","13:50","","Coming soon（詳細未定）"],
+    ["B5","15:00","","Coming soon（詳細未定）"],
+    ["B5","16:10","","Coming soon（詳細未定）"],
+    ["B6","13:00","16:50","留学祭"],
+  ]},
+  2: { date: "2026-12-27", label: "2日目 12/27(日)",
+    venues: ["A1","A2","A3","B1","B1ホワイエ","B3-4","B5-6"],
+    sessions: [
+    ["A1","10:00","11:00","ようこそ絵本の音楽会へ in OKINAWA","予約制（満席）・0歳〜"],
+    ["A1","11:30","12:30","「学べない」を、誰がなくすのか。"],
+    ["A1","12:40","14:05","Ezofrogs／宮崎frogs／琉球frogs","学生発表"],
+    ["A1","14:30","14:50","起業家甲子園","学生発表"],
+    ["A1","14:50","15:25","STAPS","学生発表"],
+    ["A1","15:25","15:40","琉球frogsNEOプログラム","学生発表"],
+    ["A1","15:40","16:10","孫正義育英財団","学生発表"],
+    ["A1","16:30","17:30","AIとクリエイティビティ2026"],
+    ["A1","17:30","18:00","企業賞授与式"],
+    ["A1","18:00","18:30","エンディング"],
+    ["A2","11:10","17:00","教育系企業ブース"],
+    ["A3","11:10","18:00","託児ルーム","先着順・無料"],
+    ["B1","11:10","16:00","探究フェス：ロボット操作＆Scratchゲーム体験ワークショップ","小学生向け"],
+    ["B1","13:00","16:30","探究フェス：探究ロボットコンテスト"],
+    ["B1ホワイエ","11:10","16:00","ゆらリンカップ"],
+    ["B3-4","12:30","14:00","ワークショップ「地域留学体験ゲーム」","高校生向け・さとのば大学"],
+    ["B3-4","15:00","16:30","先生向けWS：Canvaで年末の思い出動画づくり","株式会社奇才"],
+    ["B5-6","11:40","12:40","地域から、海外へ〜台湾・韓国・日本のアントレプレナーシップ教育の今〜"],
+    ["B5-6","13:00","14:00","なぜ企業がユースの育成に本気か"],
+    ["B5-6","14:20","15:20","アントレプレナーシップが教育の可能性を無限大に？！"],
+  ]},
+};
+const toMin = hm => { const [h,m] = hm.split(":").map(Number); return h*60+m; };
+const fromMin = t => `${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}`;
+const SESS = {};
+for (const d of [1,2]) {
+  DAYS[d].sessions = DAYS[d].sessions.map(([venue,start,end,title,note]) => {
+    // idは日・会場・開始時刻から作る（保存済みデータと互換のため形式を変えない）
+    const id = `d${d}-${venue}-${start}`.replace(/[^A-Za-z0-9-]/g, m => m === ":" ? "" : "x");
+    const s = { id, day:d, venue, start, end, title, note: note || "",
+      s: toMin(start), e: end ? toMin(end) : toMin(start) + 50 };
+    SESS[id] = s; return s;
+  });
+}
+const QUICK = [
+  { id:"q-move",  emo:"🚶", label:"移動中" },
+  { id:"q-break", emo:"🍙", label:"休憩・ごはん" },
+  { id:"q-out",   emo:"🚪", label:"会場の外" },
+  { id:"q-free",  emo:"✏️", label:"その他" },
+];
+const EMOJIS = ["🐢","🦊","🐼","🐙","🦉","🐳","🌺","🍍","🌞","🌙","⭐","🔥","🎧","📚","🎨","🚀"];
+const PPM = 1.7;          // 1分あたりの高さ(px)
+const ASK_COOLDOWN = 60;  // 同じ相手に「いまどこ？」を送れる間隔(秒)
+
+/* ---------- 状態 ---------- */
+const LS = { code:"ld26_code", name:"ld26_name", emoji:"ld26_emoji", day:"ld26_day" };
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch {} },
+  del(k){ try { localStorage.removeItem(k); } catch {} },
+};
+let app, auth, db, uid = null, code = null, members = {}, pings = {}, subscribed = false;
+let curDay = Number(store.get(LS.day)) || todayDay() || 1;
+const askedAt = {};      // 相手uid → 最後に聞いた時刻
+const seenPings = new Set();
+
+const $ = id => document.getElementById(id);
+function show(id){ for (const g of ["gateCode","gateName","loading","main"]) $(g).classList.toggle("hidden", g !== id); }
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), 2600); }
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+/* ---------- 時刻（日本時間） ---------- */
+function nowJST(){
+  const parts = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
+  const o = Object.fromEntries(parts.map(p=>[p.type,p.value]));
+  return { date:`${o.year}-${o.month}-${o.day}`, hm:`${o.hour === "24" ? "00" : o.hour}:${o.minute}` };
+}
+function todayDay(){ const {date} = nowJST(); for (const d of [1,2]) if (DAYS[d].date === date) return d; return null; }
+function sessState(s){
+  const n = nowJST(); if (DAYS[s.day].date !== n.date) return DAYS[s.day].date < n.date ? "past" : "future";
+  const t = toMin(n.hm); if (t < s.s) return "future"; if (t >= s.e) return "past"; return "now";
+}
+function ago(ts){
+  if (!ts) return ""; const m = Math.floor((Date.now() - ts) / 60000);
+  if (m < 1) return "たった今"; if (m < 60) return `${m}分前`; const h = Math.floor(m/60);
+  return h < 24 ? `${h}時間前` : `${Math.floor(h/24)}日前`;
+}
+
+/* ---------- 通知の音と振動 ---------- */
+let actx = null;
+function unlockAudio(){ try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch {} }
+document.addEventListener("pointerdown", unlockAudio, { once:false, passive:true });
+function chime(){
+  try {
+    if (!actx) return;
+    const t = actx.currentTime;
+    for (const [f, d] of [[880,0],[1175,0.16]]){
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = f; o.type = "sine";
+      g.gain.setValueAtTime(0.0001, t+d); g.gain.exponentialRampToValueAtTime(0.25, t+d+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+d+0.35);
+      o.connect(g).connect(actx.destination); o.start(t+d); o.stop(t+d+0.4);
+    }
+  } catch {}
+  try { navigator.vibrate?.([200,100,200]); } catch {}
+}
+const baseTitle = document.title;
+function setTitleBadge(n){ document.title = n ? `（${n}）いまどこ？が来ています` : baseTitle; }
+
+/* ---------- Firebase ---------- */
+function configMissing(){ return Object.values(firebaseConfig).some(v => !v || String(v).includes("ここに")); }
+
+async function boot(){
+  if (configMissing()){
+    show("gateCode");
+    $("codeErr").textContent = "管理者へ：index.html にFirebaseの設定がまだ貼られていません。";
+    $("codeBtn").disabled = true; return;
+  }
+  app = initializeApp(firebaseConfig);
+  auth = getAuth(app); db = getDatabase(app);
+  onAuthStateChanged(auth, user => { if (user && !uid){ uid = user.uid; afterAuth(); } });
+  try { await signInAnonymously(auth); }
+  catch(e){ show("gateCode"); $("codeErr").textContent = "ログインに失敗しました（匿名ログインが有効か確認してください）"; console.error(e); }
+}
+function afterAuth(){ const saved = store.get(LS.code); if (saved) tryCode(saved, true); else show("gateCode"); }
+function validCode(c){ return c && !/[.#$\[\]\/]/.test(c); }
+
+async function tryCode(c, silent){
+  $("codeErr").textContent = "";
+  if (!validCode(c)){ show("gateCode"); $("codeErr").textContent = "合言葉に . # $ [ ] / は使えません"; return; }
+  try {
+    const snap = await get(ref(db, `rooms/${c}/members`));
+    code = c; store.set(LS.code, c);
+    members = snap.val() || {};
+    const mine = members[uid];
+    if (mine && mine.name){ store.set(LS.name, mine.name); if (mine.emoji) store.set(LS.emoji, mine.emoji); enterMain(); }
+    else if (store.get(LS.name)) { await writeMe({}); enterMain(); }
+    else openNameGate();
+  } catch(e){
+    store.del(LS.code); show("gateCode");
+    if (!silent) $("codeErr").textContent = "合言葉が違います";
+    console.warn(e);
+  }
+}
+
+function myRecord(){ return members[uid] || {}; }
+async function writeMe(patch){
+  const base = myRecord();
+  const rec = {
+    name: store.get(LS.name) || base.name || "名無し",
+    emoji: store.get(LS.emoji) || base.emoji || "🐢",
+    day: base.day ?? 0, sid: base.sid ?? "", label: base.label ?? "", venue: base.venue ?? "",
+    ...patch, updatedAt: Date.now(),
+  };
+  await set(ref(db, `rooms/${code}/members/${uid}`), rec);
+  members[uid] = rec;
+}
+function whereText(m){
+  if (!m || !m.sid) return "未チェックイン";
+  const s = SESS[m.sid];
+  if (s) return `${s.venue}：${s.title}`;
+  return m.label || "";
+}
+
+/* ---------- いまどこ？（呼びかけ） ---------- */
+function pingId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+async function sendPing(to, type){
+  const me = myRecord();
+  const p = { from: uid, fromName: me.name || "", fromEmoji: me.emoji || "", type, at: Date.now() };
+  if (type === "reply") p.where = whereText(me).slice(0, 80);
+  await set(ref(db, `rooms/${code}/pings/${to}/${pingId()}`), p);
+}
+async function ask(to){
+  const left = ASK_COOLDOWN - Math.floor((Date.now() - (askedAt[to] || 0))/1000);
+  if (left > 0){ toast(`さっき聞いたばかりです（あと${left}秒）`); return; }
+  askedAt[to] = Date.now();
+  try { await sendPing(to, "ask"); toast(`${members[to]?.name || ""}さんに「いまどこ？」を送りました`); renderMembers(); }
+  catch(e){ console.error(e); toast("送れませんでした。電波を確認してください"); }
+}
+async function clearPing(id){ try { await remove(ref(db, `rooms/${code}/pings/${uid}/${id}`)); } catch {} delete pings[id]; renderPings(); }
+async function replyPing(id, p){
+  try { await sendPing(p.from, "reply"); toast(`${p.fromName}さんに現在地を返しました`); } catch { toast("返事を送れませんでした"); }
+  clearPing(id);
+}
+function onPings(val){
+  pings = val || {};
+  let fresh = false;
+  for (const id of Object.keys(pings)){ if (!seenPings.has(id)){ seenPings.add(id); fresh = true; } }
+  if (fresh) chime();
+  renderPings();
+}
+function renderPings(){
+  const box = $("pings"); box.innerHTML = "";
+  const list = Object.entries(pings).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+  setTitleBadge(list.filter(([,p]) => p.type === "ask").length);
+  for (const [id, p] of list){
+    const card = el("div", "ping" + (p.type === "reply" ? " reply" : ""));
+    const msg = el("div", "msg");
+    msg.append(el("span", "emo", p.fromEmoji || ""), document.createTextNode(
+      p.type === "reply" ? ` ${p.fromName}：${p.where || "（場所なし）"}` : ` ${p.fromName}さんが「いまどこ？」と聞いています`));
+    const sub = el("div", null, ago(p.at)); sub.style.cssText = "font-size:11px;opacity:.85";
+    const acts = el("div", "acts");
+    if (p.type === "ask"){
+      const now = myRecord();
+      const b1 = el("button", null, now.sid ? `いまの場所で返事` : `場所を選んで返事`);
+      b1.onclick = () => {
+        if (now.sid) replyPing(id, p);
+        else { pendingReply = { id, p }; toast("下のタイムテーブルで今いる枠を選んでください"); $("dayTabs").scrollIntoView({ behavior:"smooth" }); }
+      };
+      const b2 = el("button", "sub", "場所を変えて返事");
+      b2.onclick = () => { pendingReply = { id, p }; toast("今いる枠を選ぶと、そのまま返事します"); $("dayTabs").scrollIntoView({ behavior:"smooth" }); };
+      const b3 = el("button", "sub", "閉じる"); b3.onclick = () => clearPing(id);
+      acts.append(b1, b2, b3);
+    } else {
+      const b = el("button", null, "OK"); b.onclick = () => clearPing(id); acts.append(b);
+    }
+    card.append(msg, sub, acts); box.appendChild(card);
+  }
+}
+let pendingReply = null;
+
+function subscribe(){
+  if (subscribed) return; subscribed = true;
+  onValue(ref(db, `rooms/${code}/members`), snap => { members = snap.val() || {}; render(); },
+    err => { console.error(err); $("conn").textContent = "読み込みエラー：再読み込みしてください"; $("conn").classList.add("off"); });
+  onValue(ref(db, `rooms/${code}/pings/${uid}`), snap => onPings(snap.val()), err => console.error(err));
+  onValue(ref(db, ".info/connected"), s => {
+    const ok = s.val() === true; const c = $("conn");
+    c.textContent = ok ? "● リアルタイム接続中" : "○ オフライン（電波が戻ると自動で同期します）";
+    c.classList.toggle("off", !ok);
+  });
+}
+
+/* ---------- 画面 ---------- */
+function emojiPicker(container, current, onPick){
+  container.innerHTML = "";
+  for (const e of EMOJIS){
+    const b = el("button", null, e); b.type = "button";
+    if (e === current) b.classList.add("sel");
+    b.onclick = () => { [...container.children].forEach(x=>x.classList.remove("sel")); b.classList.add("sel"); onPick(e); };
+    container.appendChild(b);
+  }
+}
+let pickEmoji = EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+function openNameGate(){ show("gateName"); emojiPicker($("emojiGrid"), pickEmoji, e => pickEmoji = e); $("nameInput").focus(); }
+function enterMain(){ show("main"); subscribe(); render(); }
+
+function render(){ renderMe(); renderMembers(); renderQuick(); renderTabs(); renderGrid(); }
+function renderMe(){
+  const m = myRecord(); const b = $("meBtn"); b.innerHTML = "";
+  b.append(el("span", "emo", m.emoji || store.get(LS.emoji) || ""), document.createTextNode(` ${m.name || store.get(LS.name) || ""} ⚙︎`));
+}
+function renderMembers(){
+  const list = $("mlist"); list.innerHTML = "";
+  const arr = Object.entries(members).map(([k,v]) => ({ k, ...v }))
+    .sort((a,b) => (a.k === uid ? -1 : b.k === uid ? 1 : (b.updatedAt||0) - (a.updatedAt||0)));
+  if (!arr.length){ list.appendChild(el("div","empty","まだ誰もいません")); return; }
+  for (const m of arr){
+    const row = el("div", "m");
+    if (m.k === uid) row.classList.add("me");
+    if (!m.updatedAt || Date.now() - m.updatedAt > 30*60000) row.classList.add("stale");
+    const body = el("div", "body");
+    body.append(el("div", "name", m.name + (m.k === uid ? "（自分）" : "")));
+    const wh = el("div", "where"); const s = SESS[m.sid];
+    if (s){ wh.append(el("span", "venue", s.venue), document.createTextNode(`${s.day}日目 ${s.title}`)); }
+    else wh.textContent = whereText(m);
+    body.appendChild(wh);
+    const side = el("div", "side");
+    side.appendChild(el("div", "ago", ago(m.updatedAt)));
+    if (m.k !== uid){
+      const a = el("button", "ask", "いまどこ？");
+      if (Date.now() - (askedAt[m.k]||0) < ASK_COOLDOWN*1000) { a.disabled = true; a.textContent = "聞きました"; }
+      a.onclick = () => ask(m.k);
+      side.appendChild(a);
+    }
+    row.append(el("div", "av", m.emoji || "🙂"), body, side);
+    list.appendChild(row);
+  }
+}
+function renderQuick(){
+  const q = $("quick"); q.innerHTML = ""; const me = myRecord();
+  for (const it of QUICK){
+    const b = el("button"); b.append(el("span","emo",it.emo), el("br"), document.createTextNode(it.label));
+    if (me.sid === it.id) b.classList.add("cur");
+    b.onclick = async () => {
+      if (it.id === "q-free"){ $("freeInput").value = me.sid === "q-free" ? me.label : ""; $("freeDialog").showModal(); $("freeInput").focus(); return; }
+      await checkin({ sid: it.id, label: it.label, venue: "", day: curDay });
+    };
+    q.appendChild(b);
+  }
+}
+function renderTabs(){
+  const t = $("dayTabs"); t.innerHTML = "";
+  for (const d of [1,2]){
+    const b = el("button", d === curDay ? "on" : null, DAYS[d].label);
+    b.onclick = () => { curDay = d; store.set(LS.day, d); renderTabs(); renderGrid(); };
+    t.appendChild(b);
+  }
+}
+function whoAt(){ const w = {}; for (const [k,m] of Object.entries(members)) if (m.sid) (w[m.sid] ||= []).push({ k, ...m }); return w; }
+function renderGrid(){
+  const D = DAYS[curDay], vs = D.venues;
+  const t0 = Math.floor(Math.min(...D.sessions.map(s=>s.s))/60)*60;
+  const t1 = Math.ceil(Math.max(...D.sessions.map(s=>s.e))/60)*60;
+  const H = (t1 - t0) * PPM;
+  const tt = $("tt"); tt.style.setProperty("--cols", vs.length); tt.style.setProperty("--hh", `${30*PPM}px`);
+  const head = $("ttHead"); head.innerHTML = ""; head.appendChild(el("div"));
+  for (const v of vs) head.appendChild(el("div", null, v.replace("ホワイエ","ホワ\nイエ")));
+  [...head.children].forEach(d => d.style.whiteSpace = "pre-line");
+
+  const body = $("ttBody"); body.innerHTML = ""; body.style.height = `${H}px`;
+  const axis = el("div", "axis"); axis.style.height = `${H}px`;
+  for (let t = t0; t <= t1; t += 60){ const s = el("span", null, `${t/60}時`); s.style.top = `${(t-t0)*PPM}px`; axis.appendChild(s); }
+  body.appendChild(axis);
+  const who = whoAt(), me = myRecord();
+  for (const v of vs){
+    const col = el("div", "col"); col.style.height = `${H}px`;
+    const list = D.sessions.filter(s => s.venue === v).sort((a,b)=>a.s-b.s);
+    // 同じ会場で時間が重なる枠は横に分ける
+    const lanes = []; for (const s of list){ let i = lanes.findIndex(end => end <= s.s); if (i < 0){ i = lanes.length; lanes.push(0); } lanes[i] = s.e; s._lane = i; }
+    const n = Math.max(1, lanes.length);
+    for (const s of list){
+      const st = sessState(s);
+      const b = el("button", "blk"); b.type = "button";
+      if (st === "now") b.classList.add("now"); if (st === "past") b.classList.add("past");
+      if (me.sid === s.id) b.classList.add("cur");
+      const ppl = who[s.id] || [];
+      if (ppl.length) b.classList.add("has");
+      b.style.top = `${(s.s - t0)*PPM}px`; b.style.height = `${Math.max(14, (s.e - s.s)*PPM - 2)}px`;
+      b.style.left = `${s._lane*100/n}%`; b.style.width = `calc(${100/n}% - ${n>1?1:0}px)`;
+      if ((s.e - s.s) >= 25) b.appendChild(el("div", "t", s.start));
+      b.appendChild(el("div", "n", s.title));
+      if (ppl.length){ const w = el("div", "w"); for (const p of ppl) w.appendChild(el("span", null, p.emoji || "🙂")); b.appendChild(w); }
+      b.setAttribute("aria-label", `${s.venue} ${s.start} ${s.title}`);
+      b.onclick = () => openSession(s);
+      col.appendChild(b);
+    }
+    body.appendChild(col);
+  }
+  const n = nowJST();
+  if (D.date === n.date){
+    const t = toMin(n.hm);
+    if (t >= t0 && t <= t1){ const line = el("div", "nowline"); line.style.top = `${(t-t0)*PPM}px`; body.appendChild(line); }
+  }
+}
+let openSid = null;
+function openSession(s){
+  openSid = s.id;
+  const meta = $("sdMeta"); meta.innerHTML = "";
+  meta.append(el("b", null, s.venue), document.createTextNode(`　${DAYS[s.day].label.split(" ")[0]} ${s.start}${s.end ? "–"+s.end : "〜"}`));
+  $("sdTitle").textContent = s.title;
+  $("sdNote").textContent = s.note;
+  const ppl = $("sdPpl"); ppl.innerHTML = "";
+  for (const p of (whoAt()[s.id] || [])){ const sp = el("span"); sp.append(el("span","emo",p.emoji||""), document.createTextNode(p.name)); ppl.appendChild(sp); }
+  const here = myRecord().sid === s.id;
+  $("sdHere").textContent = pendingReply ? "ここにいる（返事も送る）" : here ? "いまここにいます（更新）" : "ここにいる";
+  $("sessDialog").showModal();
+}
+async function checkin(p){
+  try {
+    await writeMe(p); render();
+    toast(`${p.venue ? p.venue + "：" : ""}${p.label} にいます`);
+    if (pendingReply){ const r = pendingReply; pendingReply = null; await replyPing(r.id, r.p); }
+  } catch(e){ console.error(e); toast("更新できませんでした。電波を確認してください"); }
+}
+
+/* ---------- イベント ---------- */
+$("codeBtn").onclick = () => tryCode($("codeInput").value.trim(), false);
+$("codeInput").addEventListener("keydown", e => { if (e.key === "Enter") $("codeBtn").click(); });
+$("nameBtn").onclick = async () => {
+  const n = $("nameInput").value.trim();
+  if (!n){ $("nameErr").textContent = "名前を入れてください"; return; }
+  store.set(LS.name, n.slice(0,20)); store.set(LS.emoji, pickEmoji);
+  try { await writeMe({}); enterMain(); }
+  catch(e){ console.error(e); $("nameErr").textContent = "登録できませんでした。もう一度お試しください"; }
+};
+$("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") $("nameBtn").click(); });
+
+$("sdHere").onclick = async () => { const s = SESS[openSid]; $("sessDialog").close(); if (s) await checkin({ sid:s.id, label:s.title, venue:s.venue, day:s.day }); };
+$("sdClose").onclick = () => $("sessDialog").close();
+
+let editEmoji = null;
+$("meBtn").onclick = () => {
+  const m = myRecord(); $("editName").value = m.name || ""; editEmoji = m.emoji || EMOJIS[0];
+  emojiPicker($("editEmoji"), editEmoji, e => editEmoji = e); $("meDialog").showModal();
+};
+$("closeMe").onclick = () => $("meDialog").close();
+$("saveMe").onclick = async () => {
+  const n = $("editName").value.trim().slice(0,20); if (!n) return;
+  store.set(LS.name, n); store.set(LS.emoji, editEmoji);
+  try { await writeMe({ name:n, emoji:editEmoji }); render(); $("meDialog").close(); toast("保存しました"); }
+  catch(e){ toast("保存できませんでした"); }
+};
+$("clearMe").onclick = async () => { await writeMe({ sid:"", label:"", venue:"", day:0 }); render(); $("meDialog").close(); };
+$("freeSave").onclick = async () => {
+  const label = $("freeInput").value.trim().slice(0, 60) || "その他";
+  $("freeDialog").close();
+  await checkin({ sid: "q-free", label, venue: "", day: curDay });
+};
+$("freeInput").addEventListener("keydown", e => { if (e.key === "Enter") $("freeSave").click(); });
+$("freeCancel").onclick = () => $("freeDialog").close();
+let leaveArmed = false;
+$("leave").onclick = async () => {
+  if (!leaveArmed){ leaveArmed = true; $("leave").textContent = "本当に退出する（もう一度押す）"; setTimeout(()=>{ leaveArmed = false; $("leave").textContent = "このグループから退出（自分の表示を削除）"; }, 4000); return; }
+  try { await remove(ref(db, `rooms/${code}/members/${uid}`)); } catch {}
+  for (const k of Object.values(LS)) store.del(k);
+  location.reload();
+};
+
+// 「NOW」と「◯分前」を1分ごとに更新
+setInterval(() => { if (!$("main").classList.contains("hidden")){ renderMembers(); renderGrid(); renderPings(); } }, 60000);
+
+boot();
+</script>
+</body>
+</html>
